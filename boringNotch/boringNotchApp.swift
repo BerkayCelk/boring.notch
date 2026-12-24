@@ -26,6 +26,9 @@ struct DynamicNotchApp: App {
 
         // Initialize the settings window controller with the updater controller
         SettingsWindowController.shared.setUpdaterController(updaterController)
+
+        // Resume a persisted caffeine session at launch
+        _ = CaffeineManager.shared
     }
 
     var body: some Scene {
@@ -37,6 +40,7 @@ struct DynamicNotchApp: App {
             }
             .keyboardShortcut(KeyEquivalent(","), modifiers: .command)
             CheckForUpdatesView(updater: updaterController.updater)
+            CaffeineMenuToggle()
             Divider()
             Button("Restart Boring Notch") {
                 ApplicationRelauncher.restart()

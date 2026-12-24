@@ -1179,6 +1179,9 @@ struct Appearance: View {
                 Defaults.Toggle(key: .settingsIconInNotch) {
                     Text("Show settings icon in notch")
                 }
+                Defaults.Toggle(key: .showCaffeineToggle) {
+                    Text("Show caffeine toggle in notch")
+                }
 
             } header: {
                 Text("General")
