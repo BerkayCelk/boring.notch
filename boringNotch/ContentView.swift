@@ -22,6 +22,7 @@ struct ContentView: View {
     @ObservedObject var brightnessManager = BrightnessManager.shared
     @ObservedObject var volumeManager = VolumeManager.shared
     @ObservedObject var notificationManager = SystemNotificationManager.shared
+    @ObservedObject var hermesManager = HermesNotifyManager.shared
     /// Which entry of the closed-notch activity stack is on top.
     @State private var activityIndex: Int = 0
     @State private var hoverTask: Task<Void, Never>?
@@ -103,6 +104,10 @@ struct ContentView: View {
     private var liveActivities: [LiveActivityItem] {
         var items: [LiveActivityItem] = []
 
+        if let hermes = hermesManager.active {
+            items.append(.hermes(hermes))
+        }
+
         if let notification = notificationManager.activeNotification {
             items.append(.notification(notification))
         }
@@ -132,7 +137,7 @@ struct ContentView: View {
     /// controlled by its own internal padding instead, which is the honest
     /// lever anyway.
     private var openNotchHeight: CGFloat? {
-        if notificationManager.activeNotification != nil { return 132 }
+        if hermesManager.active != nil || notificationManager.activeNotification != nil { return 132 }
         return Defaults[.compactMode] ? nil : vm.notchSize.height
     }
 
@@ -143,6 +148,7 @@ struct ContentView: View {
     private var showsHeader: Bool {
         vm.notchState == .open
             && notificationManager.activeNotification == nil
+            && hermesManager.active == nil
             && !Defaults[.compactMode]
     }
 
@@ -202,6 +208,8 @@ struct ContentView: View {
             // notification is still in the stack leaves the chin at the
             // notification's width.
             switch activity {
+            case .hermes:
+                chinWidth += (2 * max(0, vm.effectiveClosedNotchHeight - 12) + 20)
             case .notification:
                 chinWidth += (2 * max(0, vm.effectiveClosedNotchHeight - 12) + 20)
             case .music:
@@ -339,6 +347,9 @@ struct ContentView: View {
                     .onChange(of: notificationManager.activeNotification?.id) { _, newID in
                         if newID != nil { activityIndex = 0 }
                     }
+                    .onChange(of: hermesManager.active?.id) { _, newID in
+                        if newID != nil { activityIndex = 0 }
+                    }
                     // Activities disappear on their own (a notification
                     // expires, music stops). Keep the selection in range so
                     // the stack falls back to whatever is left instead of
@@ -473,6 +484,8 @@ struct ContentView: View {
                       } else if !liveActivities.isEmpty && vm.notchState == .closed && !vm.hideOnClosed {
                           LiveActivityStack(items: liveActivities, index: $activityIndex) { item in
                               switch item {
+                              case .hermes(let hermes):
+                                  HermesLiveActivity(notification: hermes)
                               case .notification(let notification):
                                   NotificationLiveActivity(notification: notification)
                               case .music:
@@ -546,7 +559,10 @@ struct ContentView: View {
                 VStack {
                     // An open notch with a live notification is showing the
                     // reply UI — the usual tabs can wait until it's dismissed.
-                    if let notification = notificationManager.activeNotification {
+                    if let hermes = hermesManager.active {
+                        HermesExpandedView(notification: hermes)
+                            .id(hermes.id)
+                    } else if let notification = notificationManager.activeNotification {
                         NotificationExpandedView(notification: notification)
                             .id(notification.id)
                     } else if Defaults[.compactMode] {
@@ -860,6 +876,9 @@ extension ContentView {
             if notificationManager.activeNotification != nil {
                 notificationManager.holdActive()
             }
+            if hermesManager.active != nil {
+                hermesManager.holdActive()
+            }
 
             if vm.notchState == .closed && Defaults[.enableHaptics] {
                 haptics.toggle()
@@ -895,6 +914,7 @@ extension ContentView {
 
                     // Pointer left — let the notification age out again.
                     self.notificationManager.resumeDismiss()
+                    self.hermesManager.resumeDismiss()
 
                     if self.vm.notchState == .open,
                        !self.vm.isPopoverActive,

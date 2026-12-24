@@ -12,7 +12,9 @@ struct BoringHeader: View {
     @EnvironmentObject var vm: BoringViewModel
     @ObservedObject var batteryModel = BatteryStatusViewModel.shared
     @ObservedObject var coordinator = BoringViewCoordinator.shared
+    @ObservedObject var caffeine = CaffeineManager.shared
     @StateObject var shelfState = ShelfStateViewModel.shared
+    @Default(.showCaffeineToggle) private var showCaffeineToggle
     var body: some View {
         HStack(spacing: 0) {
             HStack {
@@ -80,6 +82,23 @@ struct BoringHeader: View {
                                     }
                             }
                             .buttonStyle(PlainButtonStyle())
+                        }
+                        if showCaffeineToggle {
+                            Button(action: {
+                                caffeine.toggle()
+                            }) {
+                                Capsule()
+                                    .fill(.black)
+                                    .frame(width: 30, height: 30)
+                                    .overlay(
+                                        Image(systemName: "cup.and.saucer.fill")
+                                            .foregroundColor(caffeine.isActive ? .orange : .white)
+                                            .padding()
+                                            .imageScale(.medium)
+                                    )
+                            }
+                            .buttonStyle(PlainButtonStyle())
+                            .help(caffeine.isActive ? "Caffeine mode: on" : "Caffeine mode: off")
                         }
                         if Defaults[.showBatteryIndicator] {
                             BoringBatteryView(

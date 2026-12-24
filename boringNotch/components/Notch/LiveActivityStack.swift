@@ -22,11 +22,13 @@ import SwiftUI
 /// iOS separates them from live activities.
 enum LiveActivityItem: Identifiable, Equatable {
     case notification(SystemNotification)
+    case hermes(HermesNotification)
     case music
 
     var id: String {
         switch self {
         case .notification(let notification): "notification-\(notification.id)"
+        case .hermes(let hermes): "hermes-\(hermes.id)"
         case .music: "music"
         }
     }

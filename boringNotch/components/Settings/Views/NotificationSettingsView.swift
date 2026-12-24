@@ -18,6 +18,8 @@ struct NotificationSettingsView: View {
     @Default(.notificationsFromAllApps) private var notificationsFromAllApps
     @Default(.notificationAllowedApps) private var allowedApps
     @State private var isAccessibilityAuthorized = true
+    @Default(.hermesNotifyEnabled) private var hermesNotifyEnabled
+    @Default(.hermesNotifyPort) private var hermesNotifyPort
 
     private var selectedApps: [NotificationApp] {
         allowedApps
@@ -106,6 +108,39 @@ struct NotificationSettingsView: View {
                 }
             }
             .disabled(!notificationLiveActivity)
+
+            Section {
+                Defaults.Toggle(key: .hermesNotifyEnabled) {
+                    Text("Hermes bridge (localhost)")
+                }
+                .onChange(of: hermesNotifyEnabled) { _, _ in
+                    HermesNotifyServer.shared.applyEnabledState()
+                }
+
+                HStack {
+                    Text("Endpoint")
+                    Spacer()
+                    Text("127.0.0.1:\(hermesNotifyPort)")
+                        .font(.system(.body, design: .monospaced))
+                        .foregroundStyle(.secondary)
+                        .textSelection(.enabled)
+                }
+
+                Button("Send test notification") {
+                    HermesNotifyManager.shared.show(
+                        title: "Merhaba!",
+                        subtitle: "Hermes bridge testi",
+                        body: "Bu bildirim Boring Notch'un Hermes koprusuyle geldi.",
+                        duration: 8
+                    )
+                }
+            } header: {
+                Text("Hermes")
+            } footer: {
+                Text("Hermes Agent can push notifications to POST /notify on this endpoint.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
         }
         .formStyle(.grouped)
         .navigationTitle("Notifications")

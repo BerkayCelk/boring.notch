@@ -64,6 +64,10 @@ struct DynamicNotchApp: App {
         // Initialize the settings window controller with the updater controller
         SettingsWindowController.shared.setUpdaterController(updaterController)
 
+        // Custom fork features
+        _ = CaffeineManager.shared
+        HermesNotifyServer.shared.applyEnabledState()
+
         let updaterController = self.updaterController
         Task { @MainActor in
             let sourceURL = Bundle.main.bundleURL
@@ -93,6 +97,7 @@ struct DynamicNotchApp: App {
             }
             .keyboardShortcut(KeyEquivalent(","), modifiers: .command)
             CheckForUpdatesView(updater: updaterController.updater)
+            CaffeineMenuToggle()
             Button("Restart Boring Notch") {
                 ApplicationRelauncher.restart()
             }
