@@ -47,6 +47,7 @@ final class HermesNotifyManager: ObservableObject {
         )
         dismissTask?.cancel()
         active = notification
+        NSLog("HermesNotifyManager: show '%@' duration=%.1f", title, duration ?? defaultDuration)
         scheduleDismiss(for: notification.id, after: duration ?? defaultDuration)
     }
 
@@ -66,6 +67,9 @@ final class HermesNotifyManager: ObservableObject {
         guard token == nil || active?.id == token else { return }
         dismissTask?.cancel()
         dismissTask = nil
+        if active != nil {
+            NSLog("HermesNotifyManager: dismiss %@", token ?? "active")
+        }
         active = nil
     }
 
@@ -163,12 +167,18 @@ final class HermesNotifyServer {
     private func respond(to connection: NWConnection, request: HermesHTTPRequest) {
         switch (request.method, request.path) {
         case ("GET", "/status"):
-            send(connection, status: 200, json: [
-                "ok": true,
-                "app": "BoringNotch",
-                "version": appVersion,
-                "endpoints": ["/notify", "/caffeine", "/status"],
-            ])
+            Task { @MainActor in
+                let status: [String: Any] = [
+                    "ok": true,
+                    "app": "BoringNotch",
+                    "version": appVersion,
+                    "endpoints": ["/notify", "/caffeine", "/status"],
+                    "hermesActive": HermesNotifyManager.shared.active != nil,
+                    "caffeine": CaffeineManager.shared.isActive,
+                    "deepSeek": DeepSeekBalanceManager.shared.shortText ?? "",
+                ]
+                self.send(connection, status: 200, json: status)
+            }
 
         case ("POST", "/notify"), ("GET", "/notify"):
             guard let params = notificationParameters(from: request) else {

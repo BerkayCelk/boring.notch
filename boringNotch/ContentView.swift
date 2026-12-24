@@ -562,6 +562,7 @@ struct ContentView: View {
                     if let hermes = hermesManager.active {
                         HermesExpandedView(notification: hermes)
                             .id(hermes.id)
+                            .transition(.opacity.combined(with: .scale(scale: 0.97, anchor: .top)))
                     } else if let notification = notificationManager.activeNotification {
                         NotificationExpandedView(notification: notification)
                             .id(notification.id)

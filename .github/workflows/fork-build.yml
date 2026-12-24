@@ -28,7 +28,7 @@ jobs:
           python3 .github/scripts/stamp_version.py \
             --pbxproj boringNotch.xcodeproj/project.pbxproj \
             --version "2.8-rc.2-fork" \
-            --build-number 300 --info-plist boringNotch/Info.plist \
+            --build-number 301 --info-plist boringNotch/Info.plist \
             --update-channel stable
 
       - name: Archive (unsigned)

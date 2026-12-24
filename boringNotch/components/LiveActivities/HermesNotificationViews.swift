@@ -2,8 +2,21 @@
 //  HermesNotificationViews.swift
 //  boringNotch
 //
-//  Flashy live activity + expanded card for notifications pushed through the
-//  Hermes bridge.
+//  Hermes bridge notification UI. V2.
+//
+//  Referans → Al / Alma / Bitti kriteri
+//  -------------------------------------
+//  1) 60fps.design/shots/shazam-dynamic-island-listening (kapali pill)
+//     Al   : kompakt pill — solda rozet, sagda canli mini gorsellestirici, ortada siyah centik boslugu.
+//     Alma : Shazam logosu / surekli buyuk donusler.
+//     Bitti: kapali centikte bildirim suresince rozet + 3 cubuklu dalga; giris 280ms ease-out, sonrasi sessiz.
+//  2) 60fps.design/shots/apple-torch-interaction (acik kart)
+//     Al   : acik overlay'in sivi hissi, tek yuzeyde icerik + kontrol.
+//     Alma : iOS fener kontrolu / tonu.
+//     Bitti: 132pt icinde rozet + baslik + govde + kapatma; giriste 0.96→1 scale + fade (280ms ease-out).
+//
+//  Motion: improve-animations/AUDIT.md — giris ease-out cubic-bezier(0.23,1,0.32,1) 280ms,
+//  cikis 200ms, surekli donen gradyan/sparkle donguleri kaldirildi; reduce-motion desteklenir.
 //
 
 import Defaults
@@ -11,11 +24,12 @@ import SwiftUI
 
 private let hermesPurple = Color(red: 0.56, green: 0.36, blue: 1.0)
 private let hermesCyan = Color(red: 0.20, green: 0.80, blue: 1.0)
-private let hermesMint = Color(red: 0.35, green: 1.0, blue: 0.80)
+
+private let hermesEnter = Animation.timingCurve(0.23, 1, 0.32, 1, duration: 0.28)
+private let hermesExit = Animation.timingCurve(0.23, 1, 0.32, 1, duration: 0.2)
 
 private struct HermesBadge: View {
     let size: CGFloat
-    @State private var pulse = false
 
     var body: some View {
         ZStack {
@@ -30,40 +44,48 @@ private struct HermesBadge: View {
             Image(systemName: "sparkles")
                 .font(.system(size: size * 0.52, weight: .bold))
                 .foregroundStyle(.white)
-                .rotationEffect(.degrees(pulse ? 10 : -10))
         }
         .frame(width: size, height: size)
-        .shadow(color: hermesPurple.opacity(pulse ? 0.95 : 0.4), radius: pulse ? size * 0.22 : size * 0.06)
-        .onAppear {
-            withAnimation(.easeInOut(duration: 1.0).repeatForever(autoreverses: true)) {
-                pulse = true
-            }
-        }
+        .shadow(color: hermesPurple.opacity(0.45), radius: size * 0.12)
     }
 }
 
-private struct SparkleBurst: View {
-    @State private var burst = false
+/// Shazam-style mini visualizer for the closed pill.
+private struct HermesBars: View {
+    let size: CGFloat
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var animating = false
+
+    private let heights: [CGFloat] = [0.42, 0.72, 0.54]
 
     var body: some View {
-        ZStack {
-            ForEach(0..<6, id: \.self) { index in
-                let radians = Double(index) * 60.0 * .pi / 180.0
-                Image(systemName: "sparkle")
-                    .font(.system(size: index.isMultiple(of: 2) ? 8 : 5, weight: .bold))
-                    .foregroundStyle(hermesCyan.opacity(burst ? 0.0 : 0.9))
-                    .offset(
-                        x: CGFloat(cos(radians)) * (burst ? 30 : 16),
-                        y: CGFloat(sin(radians)) * (burst ? 30 : 16)
+        HStack(alignment: .center, spacing: 2.5) {
+            ForEach(0..<3, id: \.self) { index in
+                Capsule()
+                    .fill(hermesCyan)
+                    .frame(width: 2.5, height: size * heights[index])
+                    .scaleEffect(y: animating ? 1.0 : 0.45, anchor: .center)
+                    .animation(
+                        reduceMotion
+                            ? nil
+                            : .easeInOut(duration: 0.72)
+                                .repeatForever(autoreverses: true)
+                                .delay(Double(index) * 0.12),
+                        value: animating
                     )
-                    .scaleEffect(burst ? 0.3 : 1.0)
             }
         }
-        .onAppear {
-            withAnimation(.easeOut(duration: 1.6).repeatForever(autoreverses: false)) {
-                burst = true
-            }
-        }
+        .frame(width: size, height: size)
+        .onAppear { animating = true }
+        .onDisappear { animating = false }
+    }
+}
+
+private struct HermesPressStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.94 : 1)
+            .animation(.easeOut(duration: 0.16), value: configuration.isPressed)
     }
 }
 
@@ -72,43 +94,28 @@ struct HermesLiveActivity: View {
     @EnvironmentObject private var vm: BoringViewModel
     let notification: HermesNotification
 
-    @State private var orbit = false
+    @State private var appeared = false
 
     private var itemSize: CGFloat {
         max(0, vm.effectiveClosedNotchHeight - 12)
     }
 
     var body: some View {
-        HStack {
+        HStack(spacing: 0) {
             HermesBadge(size: itemSize)
+                .scaleEffect(appeared ? 1 : 0.7)
+                .opacity(appeared ? 1 : 0)
 
             Rectangle()
                 .fill(.black)
                 .frame(width: vm.closedNotchSize.width - cornerRadiusInsets.closed.top)
 
-            ZStack {
-                Circle()
-                    .stroke(
-                        AngularGradient(
-                            colors: [hermesPurple, hermesCyan, hermesMint, hermesPurple],
-                            center: .center
-                        ),
-                        lineWidth: 1.5
-                    )
-                    .rotationEffect(.degrees(orbit ? 360 : 0))
-                    .scaleEffect(orbit ? 1.12 : 0.9)
-                    .opacity(orbit ? 0.9 : 0.45)
-                Image(systemName: "sparkle")
-                    .font(.system(size: itemSize * 0.36, weight: .bold))
-                    .foregroundStyle(hermesCyan)
-            }
-            .frame(width: itemSize, height: itemSize)
+            HermesBars(size: itemSize)
+                .opacity(appeared ? 1 : 0)
         }
         .frame(height: vm.effectiveClosedNotchHeight)
         .onAppear {
-            withAnimation(.linear(duration: 2.4).repeatForever(autoreverses: false)) {
-                orbit = true
-            }
+            withAnimation(hermesEnter) { appeared = true }
         }
     }
 }
@@ -118,22 +125,19 @@ struct HermesExpandedView: View {
     @ObservedObject private var manager = HermesNotifyManager.shared
     let notification: HermesNotification
 
-    @State private var glow = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var appeared = false
 
     var body: some View {
         ZStack(alignment: .topTrailing) {
             HStack(alignment: .center, spacing: 12) {
-                ZStack {
-                    SparkleBurst()
-                    HermesBadge(size: 46)
-                }
-                .frame(width: 64, height: 64)
+                HermesBadge(size: 40)
 
                 VStack(alignment: .leading, spacing: 3) {
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
-                        Text("HERMES")
+                        Text("Hermes")
                             .font(.system(size: 10, weight: .heavy, design: .rounded))
-                            .tracking(2.2)
+                            .tracking(1.6)
                             .foregroundStyle(
                                 LinearGradient(
                                     colors: [hermesCyan, hermesPurple],
@@ -168,17 +172,19 @@ struct HermesExpandedView: View {
                     }
                 }
                 .frame(maxWidth: 300, alignment: .leading)
+
+                Spacer(minLength: 0)
             }
             .padding(.horizontal, 10)
             .padding(.vertical, 8)
             .background(
-                RoundedRectangle(cornerRadius: 20, style: .continuous)
+                RoundedRectangle(cornerRadius: 18, style: .continuous)
                     .fill(
                         LinearGradient(
                             colors: [
-                                hermesPurple.opacity(0.20),
+                                hermesPurple.opacity(0.16),
                                 Color.black.opacity(0.01),
-                                hermesCyan.opacity(0.16),
+                                hermesCyan.opacity(0.12),
                             ],
                             startPoint: .topLeading,
                             endPoint: .bottomTrailing
@@ -186,23 +192,25 @@ struct HermesExpandedView: View {
                     )
             )
             .overlay(
-                TimelineView(.animation(minimumInterval: 1.0 / 30.0)) { context in
-                    let seconds = context.date.timeIntervalSinceReferenceDate
-                    RoundedRectangle(cornerRadius: 20, style: .continuous)
-                        .strokeBorder(
-                            AngularGradient(
-                                gradient: Gradient(colors: [hermesPurple, hermesCyan, hermesMint, hermesPurple]),
-                                center: .center,
-                                angle: .degrees(seconds * 70)
-                            ),
-                            lineWidth: 1.5
-                        )
-                }
+                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    .strokeBorder(
+                        LinearGradient(
+                            colors: [
+                                hermesPurple.opacity(0.55),
+                                hermesCyan.opacity(0.2),
+                                Color.white.opacity(0.06),
+                            ],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        ),
+                        lineWidth: 1
+                    )
             )
-            .shadow(color: hermesPurple.opacity(glow ? 0.45 : 0.15), radius: glow ? 14 : 6)
 
             Button {
-                manager.dismissActive(token: notification.id)
+                withAnimation(hermesExit) {
+                    manager.dismissActive(token: notification.id)
+                }
             } label: {
                 Image(systemName: "xmark")
                     .font(.system(size: 9, weight: .semibold))
@@ -210,13 +218,13 @@ struct HermesExpandedView: View {
                     .frame(width: 18, height: 18)
                     .background(.white.opacity(0.1), in: Circle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(HermesPressStyle())
             .padding(6)
         }
+        .scaleEffect(appeared ? 1 : 0.96, anchor: .top)
+        .opacity(appeared ? 1 : 0)
         .onAppear {
-            withAnimation(.easeInOut(duration: 1.2).repeatForever(autoreverses: true)) {
-                glow = true
-            }
+            withAnimation(reduceMotion ? .easeOut(duration: 0.01) : hermesEnter) { appeared = true }
             manager.holdActive()
         }
         .onDisappear {
