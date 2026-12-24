@@ -129,8 +129,8 @@ struct NotificationSettingsView: View {
                 Button("Send test notification") {
                     HermesNotifyManager.shared.show(
                         title: "Merhaba!",
+                        body: "Bu bildirim Boring Notch'un Hermes koprusuyla geldi.",
                         subtitle: "Hermes bridge testi",
-                        body: "Bu bildirim Boring Notch'un Hermes koprusuyle geldi.",
                         duration: 8
                     )
                 }

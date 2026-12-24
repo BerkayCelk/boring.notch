@@ -19,6 +19,9 @@ struct GeneralSettings: View {
 
     @Default(.appLanguage) var appLanguage
     @Default(.displayMode) var displayMode
+    @Default(.deepSeekBalanceEnabled) var deepSeekBalanceEnabled
+    @Default(.deepSeekAPIKey) var deepSeekAPIKey
+    @ObservedObject var deepSeekBalance = DeepSeekBalanceManager.shared
 
     var body: some View {
         Form {
@@ -68,6 +71,38 @@ struct GeneralSettings: View {
             } header: {
                 Text("Displays")
             }
+
+            Section {
+                Defaults.Toggle(key: .deepSeekBalanceEnabled) {
+                    Text("Show DeepSeek balance in notch")
+                }
+                .onChange(of: deepSeekBalanceEnabled) { _, enabled in
+                    if enabled {
+                        DeepSeekBalanceManager.shared.startAutoRefresh()
+                        Task { await DeepSeekBalanceManager.shared.refresh() }
+                    }
+                }
+
+                SecureField("DeepSeek API key", text: $deepSeekAPIKey)
+
+                HStack {
+                    Text("Balance")
+                    Spacer()
+                    Text(balanceText)
+                        .font(.system(.body, design: .monospaced))
+                        .foregroundStyle(balanceColor)
+                }
+
+                Button("Refresh now") {
+                    Task { await DeepSeekBalanceManager.shared.refresh() }
+                }
+            } header: {
+                Text("DeepSeek")
+            } footer: {
+                Text("Reads the remaining credit from api.deepseek.com/user/balance every 10 minutes. The key stays in the app's local preferences.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
         }
         .toolbar {
             Button("Quit app") {
@@ -84,6 +119,30 @@ struct GeneralSettings: View {
             }
         } message: {
             Text("Changing the app language requires restarting Boring Notch.")
+        }
+    }
+
+    private var balanceText: String {
+        switch deepSeekBalance.state {
+        case .idle:
+            return "—"
+        case .loading:
+            return "…"
+        case .loaded:
+            return deepSeekBalance.shortText ?? "—"
+        case .failed(let message):
+            return message
+        }
+    }
+
+    private var balanceColor: Color {
+        switch deepSeekBalance.state {
+        case .loaded:
+            return deepSeekBalance.isLow ? .orange : .secondary
+        case .failed:
+            return .red
+        default:
+            return .secondary
         }
     }
 }

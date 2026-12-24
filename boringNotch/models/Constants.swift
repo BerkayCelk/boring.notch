@@ -446,6 +446,9 @@ extension Defaults.Keys {
     // MARK: Hermes bridge
     static let hermesNotifyEnabled = Key<Bool>("hermesNotifyEnabled", default: true)
     static let hermesNotifyPort = Key<Int>("hermesNotifyPort", default: 8787)
+    // MARK: DeepSeek balance
+    static let deepSeekBalanceEnabled = Key<Bool>("deepSeekBalanceEnabled", default: true)
+    static let deepSeekAPIKey = Key<String>("deepSeekAPIKey", default: "")
     static let isMirrored = Key<Bool>("isMirrored", default: true)
     static let mirrorShape = Key<MirrorShapeEnum>("mirrorShape", default: MirrorShapeEnum.rectangle)
     static let mirrorCameraID = Key<String?>("mirrorCameraID", default: nil)

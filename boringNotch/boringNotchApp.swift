@@ -67,6 +67,7 @@ struct DynamicNotchApp: App {
         // Custom fork features
         _ = CaffeineManager.shared
         HermesNotifyServer.shared.applyEnabledState()
+        DeepSeekBalanceManager.shared.startAutoRefresh()
 
         let updaterController = self.updaterController
         Task { @MainActor in

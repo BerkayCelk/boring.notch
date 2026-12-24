@@ -116,6 +116,7 @@
 		A7F4A06476BC4B029B6BECEA /* NotchUIEvent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80E354C7D712441284085CEA /* NotchUIEvent.swift */; };
 		AA01NLA12E7A0001 /* NotificationLiveActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA01NLA22E7A0001 /* NotificationLiveActivity.swift */; };
 		AA01SNM12E7A0001 /* SystemNotificationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA01SNM22E7A0001 /* SystemNotificationManager.swift */; };
+		DE5500012E0000040000D002 /* DeepSeekBalance.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE5500012E0000040000D001 /* DeepSeekBalance.swift */; };
 		AE5100012E0000030000C004 /* HermesNotify.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE5100012E0000030000C003 /* HermesNotify.swift */; };
 		CAFE30012E0000030000C002 /* CaffeineManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAFE30012E0000030000C001 /* CaffeineManager.swift */; };
 		AA02CAM12E7A0001 /* ContactAvatarManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA02CAM22E7A0001 /* ContactAvatarManager.swift */; };
@@ -286,6 +287,7 @@
 		A5167212301F85B40018095A /* boringNotchTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = boringNotchTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		AA01NLA22E7A0001 /* NotificationLiveActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationLiveActivity.swift; sourceTree = "<group>"; };
 		AA01SNM22E7A0001 /* SystemNotificationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemNotificationManager.swift; sourceTree = "<group>"; };
+		DE5500012E0000040000D001 /* DeepSeekBalance.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeepSeekBalance.swift; sourceTree = "<group>"; };
 		AE5100012E0000030000C003 /* HermesNotify.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HermesNotify.swift; sourceTree = "<group>"; };
 		CAFE30012E0000030000C001 /* CaffeineManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaffeineManager.swift; sourceTree = "<group>"; };
 		AA02CAM22E7A0001 /* ContactAvatarManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContactAvatarManager.swift; sourceTree = "<group>"; };
@@ -583,6 +585,7 @@
 				112FB7342CCF16F70015238C /* NotchSpaceManager.swift */,
 				EAB1C3E8B149445A9E57C6AF /* NotchWindowManager.swift */,
 				AA01SNM22E7A0001 /* SystemNotificationManager.swift */,
+				DE5500012E0000040000D001 /* DeepSeekBalance.swift */,
 				AE5100012E0000030000C003 /* HermesNotify.swift */,
 				CAFE30012E0000030000C001 /* CaffeineManager.swift */,
 				AA02CAM22E7A0001 /* ContactAvatarManager.swift */,
@@ -1023,6 +1026,7 @@
 				5917FD112E57891600E87F1C /* MediaKeyInterceptor.swift in Sources */,
 				149E0B9A2C737D40006418B1 /* WebcamView.swift in Sources */,
 				AA01SNM12E7A0001 /* SystemNotificationManager.swift in Sources */,
+				DE5500012E0000040000D002 /* DeepSeekBalance.swift in Sources */,
 				AE5100012E0000030000C004 /* HermesNotify.swift in Sources */,
 				CAFE30012E0000030000C002 /* CaffeineManager.swift in Sources */,
 				AA01NLA12E7A0001 /* NotificationLiveActivity.swift in Sources */,

@@ -13,6 +13,7 @@ struct BoringHeader: View {
     @ObservedObject var batteryModel = BatteryStatusViewModel.shared
     @ObservedObject var coordinator = BoringViewCoordinator.shared
     @ObservedObject var caffeine = CaffeineManager.shared
+    @ObservedObject var deepSeekBalance = DeepSeekBalanceManager.shared
     @StateObject var shelfState = ShelfStateViewModel.shared
     @Default(.showCaffeineToggle) private var showCaffeineToggle
     var body: some View {
@@ -99,6 +100,29 @@ struct BoringHeader: View {
                             }
                             .buttonStyle(PlainButtonStyle())
                             .help(caffeine.isActive ? "Caffeine mode: on" : "Caffeine mode: off")
+                        }
+                        if Defaults[.deepSeekBalanceEnabled], let balanceText = deepSeekBalance.shortText {
+                            Button(action: {
+                                Task { await deepSeekBalance.refresh() }
+                            }) {
+                                Capsule()
+                                    .fill(.black)
+                                    .frame(width: 76, height: 30)
+                                    .overlay(
+                                        HStack(spacing: 3) {
+                                            Image(systemName: "dollarsign.circle.fill")
+                                                .imageScale(.small)
+                                            Text(balanceText)
+                                                .font(.system(size: 11, weight: .semibold, design: .rounded))
+                                                .lineLimit(1)
+                                                .minimumScaleFactor(0.8)
+                                        }
+                                        .foregroundColor(deepSeekBalance.isLow ? .orange : .white)
+                                        .padding(.horizontal, 6)
+                                    )
+                            }
+                            .buttonStyle(PlainButtonStyle())
+                            .help("DeepSeek API balance — click to refresh")
                         }
                         if Defaults[.showBatteryIndicator] {
                             BoringBatteryView(
